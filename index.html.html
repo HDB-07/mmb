@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MMB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f6f3ef;
+      --accent:#d8766b;
+      --accent2:#7aa7c7;
+      --card:#ffffff;
+      --muted:#6b6b6b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #fbf9f7 0%, #f0ebe6 100%);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .lock-screen{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(10,10,10,0.45);
+      z-index:50;
+      padding:20px;
+    }
+    .lock-box{
+      width:100%;
+      max-width:420px;
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 10px 30px rgba(20,20,20,0.2);
+      padding:28px;
+      text-align:center;
+      transform:translateY(0);
+      animation:pop .28s ease;
+    }
+    @keyframes pop { from { transform: translateY(8px) scale(.98); opacity:0 } to { transform:none; opacity:1 } }
+
+    .lock-title{
+      font-family: "Playfair Display", serif;
+      font-size:20px;
+      margin:0 0 8px;
+      color:var(--accent);
+    }
+    .lock-sub{ color:var(--muted); font-size:13px; margin-bottom:16px }
+
+    .pw-form{ display:flex; gap:8px; justify-content:center; align-items:center; }
+    .pw-input{
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid #e2dcd6;
+      width:180px;
+      font-size:16px;
+      outline:none;
+    }
+    .pw-btn{
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:0 6px 14px rgba(216,118,108,0.18);
+    }
+    .pw-btn:active{ transform:translateY(1px) }
+    .hint{ margin-top:12px; font-size:12px; color:#9b9b9b }
+
+    .container{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:48px 20px;
+    }
+    .card{
+      width:100%;
+      max-width:1100px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8));
+      border-radius:18px;
+      box-shadow: 0 20px 50px rgba(10,10,20,0.08);
+      padding:28px;
+      display:flex;
+      gap:20px;
+      align-items:center;
+      justify-content:space-between;
+      opacity:0;
+      transform:translateY(18px) scale(.995);
+      transition: all .7s cubic-bezier(.2,.9,.3,1);
+    }
+    .card.revealed{ opacity:1; transform:none }
+
+    .photo{
+      flex:1 1 38%;
+      max-width:360px;
+      height:420px;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow: 0 10px 30px rgba(30,30,30,0.08);
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .photo img{
+      width:100%;
+      height:50%;
+      object-fit:cover;
+      display:block;
+    }
+    .photo .caption{
+      padding:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,250,0.95));
+      font-size:14px;
+      color:var(--muted);
+      text-align:left;
+    }
+
+    .letter{
+      flex:1 1 60%;
+      padding:28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(250,246,244,0.65));
+      border-radius:12px;
+      border:1px dashed rgba(160,140,130,0.12);
+      min-height:380px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:12px;
+    }
+    .letter h2{
+      margin:0;
+      font-family: "Playfair Display", serif;
+      font-size:26px;
+      color:var(--accent2);
+    }
+    .letter .from{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .letter p{
+      margin:0;
+      line-height:1.6;
+      color:#333;
+      font-size:16px;
+    }
+    .signature{
+      margin-top:18px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .sig-img{
+      width:56px;height:56px;border-radius:50%;background:#eee; flex:0 0 56px; display:inline-block; object-fit:cover;
+    }
+    .sig-text{ font-size:14px; color:var(--muted) }
+
+    .footer{
+      text-align:center;
+      margin-top:18px;
+      font-size:13px;
+      color:#9b9b9b;
+    }
+
+    @media (max-width:960px){
+      .card{ flex-direction:column; padding:18px }
+      .photo{ width:100%; max-width:none; height:320px }
+      .letter{ width:100% }
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen" aria-hidden="false">
+    <div class="lock-box" role="dialog" aria-labelledby="lockTitle" aria-modal="true">
+      <h3 id="lockTitle" class="lock-title">Lời chúc của danh</h3>
+      <div class="lock-sub">Nhập mật khẩu để mở thư — mã được gửi riêng cho Hoa Đậu Biếc.</div>
+
+      <form id="pwForm" class="pw-form" onsubmit="return tryOpen(event)">
+        <input id="pwInput" class="pw-input" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="Nhập mật khẩu" autocomplete="off" />
+        <button class="pw-btn" type="submit">Mở</button>
+      </form>
+      <div class="hint">Gợi ý: Mã gồm 6 chữ số.</div>
+      <div id="err" style="color:#b45a5a;margin-top:10px;font-size:13px;display:none"></div>
+    </div>
+  </div>
+
+  <!-- Main content (ẩn trước) -->
+  <main class="container">
+    <article class="card" id="mainCard" aria-hidden="true">
+      <section class="photo">
+        <!-- Thay src bằng đường dẫn ảnh của bạn (ví dụ images/photo1.jpg) -->
+        <img src="hoan1.jpg" onerror="this.style.opacity=.12; this.nextElementSibling.style.display='block'">
+        <img src="hoan2.jpg" style="height:50%; object-fit:cover" onerror="this.style.opacity=.12">
+        <div class="caption"></div>
+      </section>
+
+      <section class="letter" role="region" aria-label="Bức thư">
+        <h2>THẤY SINH VIÊN CƠ ĐIỆN TỬ MẠNH CHƯA</h2>
+        <p>
+          Sory vì đíu ra sân bay tiễn m được nma thôi chắc có người siêu quan trọng tới là được r chứ giề kaka. Thôi thì có đôi lời sau, chúc con học hành và làm việc thuận lợi, kiếm nhiều tiền về nước làm chủ tịch giả nghèo, TOP ĐẶC BIỆT: Có được cô ấy.
+        </p>
+        <P>
+           Đi du học đừng quên ae nhé, nhớ up locket đều đều có gì hay kể cho ae nghe mới.
+        </P>
+
+        <div class="signature">
+          <!-- Bạn có thể thay ảnh đại diện nhỏ ở đây -->
+          <img class="sig-img" src="signature.jpg" alt="Chữ ký (tùy chọn)" onerror="this.style.display='none'">
+          <div class="sig-text">
+            Thân gửi,<br>
+            <strong>Duy Anh</strong>
+          </div>
+        </div>
+
+        <div class="footer">Mật khẩu: <strong>080107</strong></div>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    // Mật khẩu "080107"
+    const CORRECT = '080107';
+    const lockScreen = document.getElementById('lockScreen');
+    const pwInput = document.getElementById('pwInput');
+    const err = document.getElementById('err');
+    const mainCard = document.getElementById('mainCard');
+
+    // Tự focus input
+    pwInput.focus();
+
+    function showError(msg){
+      err.textContent = msg;
+      err.style.display = 'block';
+      setTimeout(()=> err.style.opacity = 1, 10);
+    }
+
+    function tryOpen(ev){
+      ev.preventDefault();
+      err.style.display = 'none';
+      const val = pwInput.value.trim();
+      if(!val){ showError('Vui lòng nhập mật khẩu'); pwInput.focus(); return false; }
+      if(val === CORRECT){
+        // reveal content
+        lockScreen.setAttribute('aria-hidden', 'true');
+        lockScreen.style.transition = 'opacity .4s ease';
+        lockScreen.style.opacity = 0;
+        setTimeout(()=> lockScreen.style.display = 'none', 420);
+
+        mainCard.classList.add('revealed');
+        mainCard.setAttribute('aria-hidden', 'false');
+        // scroll into view smoothly (if on mobile)
+        setTimeout(()=> { mainCard.scrollIntoView({behavior:'smooth', block:'center'}); }, 120);
+      } else {
+        showError('Mật khẩu sai — thử lại nhé.');
+        pwInput.value = '';
+        pwInput.focus();
+      }
+      return false;
+    }
+
+    // Allow pressing Enter
+    pwInput.addEventListener('keydown', (e)=> {
+      if(e.key === 'Enter'){ tryOpen(new Event('submit',{cancelable:true})); }
+    });
+
+    // Optional: allow unlocking by URL param ?pw=080107
+    (function checkURL(){
+      const params = new URLSearchParams(location.search);
+      if(params.get('pw') === CORRECT){
+        // simulate correct entry
+        setTimeout(()=> {
+          document.querySelector('.pw-input').value = CORRECT;
+          tryOpen(new Event('submit',{cancelable:true}));
+        }, 200);
+      }
+    })();
+  </script>
+</body>
+</html>
